@@ -1,0 +1,34 @@
+name: Entrega - Release
+
+# Entrega continua: tudo automatico, mas quem aperta o botao e uma pessoa.
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versao (ex.: v1.0.1)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rodar testes antes de entregar
+        run: |
+          pip install pytest
+          pytest -v
+      - name: Empacotar
+        env:
+          VERSAO: ${{ inputs.versao }}
+        run: zip "loja-$VERSAO.zip" checkout.py README.md
+      - name: Publicar release
+        env:
+          VERSAO: ${{ inputs.versao }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$VERSAO" "loja-$VERSAO.zip" --title "$VERSAO" --generate-notes --target "$GITHUB_SHA"
