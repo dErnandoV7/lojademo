@@ -4,4 +4,4 @@ def subtotal(itens):
 
 
 def total_pedido(itens, cupom=0.0):
-    return subtotal(itens) - cupom
+    return max(subtotal(itens) - cupom, 0.0)
